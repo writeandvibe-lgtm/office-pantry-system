@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Pantry System V1</title>
+  <style>
+    :root{
+      --bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f1f5f9;
+      --accent:#0f172a;--accent2:#1e293b;--green:#166534;--greenbg:#dcfce7;--amber:#92400e;--amberbg:#fef3c7;
+      --red:#991b1b;--redbg:#fee2e2;--blue:#1d4ed8;--bluebg:#dbeafe;--radius:18px;--shadow:0 8px 24px rgba(15,23,42,.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    button,input,textarea,select{font:inherit}
+    .app{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px}
+    .topbar,.card,.modal-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .topbar{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .title-wrap h1{margin:0;font-size:1.4rem}.title-wrap p{margin:.25rem 0 0;color:var(--muted);font-size:.92rem}
+    .chip-row,.btn-row,.tabs{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:.82rem;font-weight:700}
+    .layout{display:grid;gap:16px}.sidebar{display:grid;gap:12px}.main{display:grid;gap:16px}
+    @media (min-width:1024px){.layout{grid-template-columns:240px 1fr;align-items:start}}
+    .nav{padding:12px}.nav button{width:100%;text-align:left;border:1px solid transparent;background:var(--soft);color:var(--text);padding:12px 14px;border-radius:14px;font-weight:700;cursor:pointer}
+    .nav button.active{background:var(--accent);color:#fff}.nav .stack{display:grid;gap:8px}
+    .card{padding:16px}.card h2,.card h3{margin:0 0 10px}.muted{color:var(--muted)}.tiny{font-size:.82rem}
+    .grid{display:grid;gap:12px}.grid-2,.grid-3,.grid-4{display:grid;gap:12px}
+    @media (min-width:720px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    label{display:grid;gap:6px;font-weight:700;font-size:.93rem}
+    input[type="text"],input[type="number"],input[type="date"],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text)}
+    textarea{min-height:110px;resize:vertical}
+    button{border:0;border-radius:14px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    button.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    button.soft{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+    button.danger{background:#7f1d1d} button.small{padding:8px 10px;border-radius:10px;font-size:.84rem}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .stat{padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}.stat .value{font-size:1.5rem;font-weight:800;margin-top:4px}
+    .list{display:grid;gap:10px}.item{padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:.8rem;font-weight:800;border:1px solid transparent}
+    .badge.green{background:var(--greenbg);color:var(--green)}.badge.amber{background:var(--amberbg);color:var(--amber)}.badge.red{background:var(--redbg);color:var(--red)}.badge.blue{background:var(--bluebg);color:var(--blue)}.badge.gray{background:var(--soft);color:var(--text);border-color:var(--line)}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px}.table{width:100%;border-collapse:collapse;min-width:780px}.table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.table th{background:var(--soft);font-size:.86rem}.table tr:last-child td{border-bottom:0}
+    .empty{padding:18px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);background:var(--soft)}
+    .note{padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+    .warning{padding:10px 12px;border-radius:14px;background:var(--amberbg);color:var(--amber);border:1px solid #fcd34d;font-weight:700}
+    .success{padding:10px 12px;border-radius:14px;background:var(--greenbg);color:var(--green);border:1px solid #86efac;font-weight:700}
+    .dangerbox{padding:10px 12px;border-radius:14px;background:var(--redbg);color:var(--red);border:1px solid #fca5a5;font-weight:700}
+    .split{display:grid;gap:16px}@media (min-width:980px){.split{grid-template-columns:1.2fr .8fr}}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:50}.modal.open{display:flex}.modal-box{width:min(980px,100%);max-height:92vh;overflow:auto;padding:16px}
+    .right{margin-left:auto}.hr{height:1px;background:var(--line);margin:12px 0}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .doc{background:#fff;padding:18px;border:1px solid var(--line);border-radius:18px}.doc h1{margin:.1rem 0 .2rem;font-size:1.35rem}.doc h2{margin:1rem 0 .4rem;font-size:1rem}.doc table{width:100%;border-collapse:collapse}.doc th,.doc td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:.92rem}.doc .totals{width:100%;max-width:360px;margin-left:auto}.doc .totals td{padding:8px 6px}.sticky-summary{position:sticky;top:8px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>Office Pantry System V1</h1>
+      <p>Single-file sourcing, pricing, quoting, invoicing, and follow-up system.</p>
+    </div>
+    <div class="chip-row">
+      <span class="chip" id="chipProducts">0 Products</span>
+      <span class="chip" id="chipSuppliers">0 Suppliers</span>
+      <span class="chip" id="chipClients">0 Clients</span>
+      <span class="chip" id="chipQuotes">0 Quotes</span>
+      <span class="chip" id="chipInvoices">0 Invoices</span>
+    </div>
+  </div>  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav card">
+        <div class="stack" id="navButtons"></div>
+      </div>
+      <div class="card">
+        <h3>Quick Actions</h3>
+        <div class="btn-row">
+          <button class="secondary small" onclick="openClientForm()">New Client</button>
+          <button class="secondary small" onclick="openSupplierForm()">New Supplier</button>
+          <button class="secondary small" onclick="openProductForm()">New Product</button>
+          <button class="secondary small" onclick="openRequirementForm()">New Requirement</button>
+        </div>
+      </div>
+    </aside><main class="main" id="screenContainer"></main>
+
+  </div>
+</div><div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div><script>
+const STORAGE_KEY = 'office-pantry-system-v1';
+const screens = ['dashboard','clients','products','suppliers','requirements','quotes','invoices','settings'];
+const defaultData = {
+  settings: {
+    businessName: 'Yeli Office Pantry', businessPhone: '', businessEmail: '', businessAddress: '',
+    defaultMarkupPercent: 20, defaultDeliveryFee: 0, minimumMarginPercent: 15, quoteValidityDays: 7,
+    defaultPaymentTerms: 'Payment due on receipt', quotePrefix: 'Q', invoicePrefix: 'INV',
+    quoteSequence: 1, invoiceSequence: 1, useBestSupplierByDefault: true, allowManualPriceOverride: true
+  },
+  clients: [], suppliers: [], products: [], productPrices: [], requirements: [], quotes: [], invoices: [], notes: [], ui: {activeScreen:'dashboard'}
+};
+let db = loadData();
+let activeContext = {};
+
+function clone(v){ return JSON.parse(JSON.stringify(v)); }
+function loadData(){ try{ const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); return saved ? mergeData(saved) : seedInitialData(clone(defaultData)); } catch(e){ return seedInitialData(clone(defaultData)); } }
+function mergeData(saved){ const base = clone(defaultData); const merged = {...base, ...saved}; merged.settings = {...base.settings, ...(saved.settings||{})}; merged.ui = {...base.ui, ...(saved.ui||{})}; ['clients','suppliers','products','productPrices','requirements','quotes','invoices','notes'].forEach(k=>merged[k]=Array.isArray(saved[k])?saved[k]:[]); return merged; }
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); refreshMeta(); }
+function nowISO(){ return new Date().toISOString(); }
+function yearNow(){ return new Date().getFullYear(); }
+function fmtDate(iso){ if(!iso) return ''; const d = new Date(iso); return d.toLocaleDateString(); }
+function fmtMoney(v){ const n = Number(v||0); return 'R' + n.toFixed(2); }
+function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim(); }
+function nextId(prefix, list, key){ const nums = list.map(x => Number(String(x[key]||'').replace(/\D/g,''))).filter(Boolean); const next = (nums.length ? Math.max(...nums)+1 : 1); return prefix + '-' + String(next).padStart(4,'0'); }
+function generateQuoteId(){ const n = db.settings.quoteSequence++; return `${db.settings.quotePrefix}-${yearNow()}-${String(n).padStart(4,'0')}`; }
+function generateInvoiceId(){ const n = db.settings.invoiceSequence++; return `${db.settings.invoicePrefix}-${yearNow()}-${String(n).padStart(4,'0')}`; }
+function statusBadge(status){ const s = String(status||'').toLowerCase(); if(['matched','accepted','paid','active','sent'].includes(s)) return 'green'; if(['partial','draft','revised','part paid'].includes(s)) return 'amber'; if(['unmatched','rejected','expired','cancelled','overdue','inactive'].includes(s)) return 'red'; return 'gray'; }
+function openModal(html){ document.getElementById('modalBox').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); document.getElementById('modalBox').innerHTML=''; }
+window.addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+function setScreen(screen){ db.ui.activeScreen = screen; saveData(); render(); }
+function refreshMeta(){ document.getElementById('chipProducts').textContent = db.products.length + ' Products'; document.getElementById('chipSuppliers').textContent = db.suppliers.length + ' Suppliers'; document.getElementById('chipClients').textContent = db.clients.length + ' Clients'; document.getElementById('chipQuotes').textContent = db.quotes.length + ' Quotes'; document.getElementById('chipInvoices').textContent = db.invoices.length + ' Invoices'; }
+function renderNav(){ const wrap = document.getElementById('navButtons'); wrap.innerHTML = screens.map(s => `<button class="${db.ui.activeScreen===s?'active':''}" onclick="setScreen('${s}')">${titleCase(s)}</button>`).join(''); }
+function titleCase(s){ return s.replace(/\b\w/g, m => m.toUpperCase()); }
+function render(){ renderNav(); const screen = db.ui.activeScreen || 'dashboard'; const container = document.getElementById('screenContainer'); const map = { dashboard: renderDashboard, clients: renderClients, products: renderProducts, suppliers: renderSuppliers, requirements: renderRequirements, quotes: renderQuotes, invoices: renderInvoices, settings: renderSettings }; container.innerHTML = map[screen](); refreshMeta(); }
+
+function renderDashboard(){
+  const draftQuotes = db.quotes.filter(q=>q.status==='draft').length;
+  const sentQuotes = db.quotes.filter(q=>q.status==='sent').length;
+  const acceptedQuotes = db.quotes.filter(q=>q.status==='accepted').length;
+  const unpaidInvoices = db.invoices.filter(i=>['draft','sent','part paid','overdue'].includes(i.status)).length;
+  const overdueInvoices = db.invoices.filter(i=>i.status==='overdue').length;
+  const staleProducts = db.products.filter(p=>getSupplierPrices(p.productId).length===0).length;
+  const recent = [
+    ...db.quotes.map(x=>({type:'Quote', text:`${x.quoteId} · ${x.status}`, date:x.updatedAt||x.createdAt||x.dateCreated})),
+    ...db.invoices.map(x=>({type:'Invoice', text:`${x.invoiceId} · ${x.status}`, date:x.updatedAt||x.createdAt||x.dateCreated})),
+    ...db.notes.map(x=>({type:'Note', text:x.noteText, date:x.createdAt}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  return `
+    <div class="grid">
+      <div class="grid-4">
+        <div class="stat"><div class="tiny muted">Active Clients</div><div class="value">${db.clients.filter(c=>c.status!=='inactive').length}</div></div>
+        <div class="stat"><div class="tiny muted">Draft Quotes</div><div class="value">${draftQuotes}</div></div>
+        <div class="stat"><div class="tiny muted">Unpaid Invoices</div><div class="value">${unpaidInvoices}</div></div>
+        <div class="stat"><div class="tiny muted">Overdue Invoices</div><div class="value">${overdueInvoices}</div></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>Quote Pipeline</h3><div class="list"><div class="note">Sent: <strong>${sentQuotes}</strong></div><div class="note">Accepted: <strong>${acceptedQuotes}</strong></div><div class="note">Stale Product Pricing: <strong>${staleProducts}</strong></div></div></div>
+        <div class="card"><h3>Quick Actions</h3><div class="btn-row"><button onclick="openClientForm()">New Client</button><button class="secondary" onclick="openRequirementForm()">New Requirement</button><button class="secondary" onclick="openProductForm()">New Product</button><button class="secondary" onclick="openSupplierForm()">New Supplier</button></div></div>
+        <div class="card"><h3>Commercial Defaults</h3><div class="list tiny"><div class="note">Markup: <strong>${db.settings.defaultMarkupPercent}%</strong></div><div class="note">Delivery Fee: <strong>${fmtMoney(db.settings.defaultDeliveryFee)}</strong></div><div class="note">Minimum Margin: <strong>${db.settings.minimumMarginPercent}%</strong></div></div></div>
+      </div>
+      <div class="card"><div class="toolbar"><h3>Recent Activity</h3></div>${recent.length?`<div class="list">${recent.map(r=>`<div class="item"><div class="item-head"><strong>${r.type}</strong><span class="tiny muted">${fmtDate(r.date)}</span></div><div class="muted tiny" style="margin-top:6px">${escapeHtml(r.text)}</div></div>`).join('')}</div>`:'<div class="empty">No recent activity yet.</div>'}</div>
+    </div>`;
+}
+
+function renderClients(){
+  const items = db.clients;
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Clients</h2><button onclick="openClientForm()">Add Client</button></div>
+      ${items.length?`<div class="list">${items.map(c=>{
+        const q = db.quotes.filter(x=>x.clientId===c.clientId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+        const i = db.invoices.filter(x=>x.clientId===c.clientId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+        return `<div class="item"><div class="item-head"><div><strong>${escapeHtml(c.companyName||'Unnamed Client')}</strong><div class="muted tiny">${escapeHtml(c.contactPerson||'')} ${c.phone?'· '+escapeHtml(c.phone):''}</div></div><span class="badge ${statusBadge(c.status)}">${escapeHtml(c.status||'active')}</span></div><div class="grid-3" style="margin-top:10px"><div class="note tiny">Latest Quote: <strong>${q?q.quoteId:'—'}</strong></div><div class="note tiny">Latest Invoice: <strong>${i?i.invoiceId:'—'}</strong></div><div class="note tiny">Created: <strong>${fmtDate(c.createdAt)}</strong></div></div><div class="btn-row" style="margin-top:10px"><button class="secondary small" onclick="openClientForm('${c.clientId}')">Edit</button><button class="secondary small" onclick="openRequirementForm('${c.clientId}')">New Requirement</button><button class="secondary small" onclick="openNoteForm('client','${c.clientId}')">Add Note</button></div></div>`;
+      }).join('')}</div>`:'<div class="empty">No clients yet.</div>'}
+    </div>`;
+}
+
+function renderSuppliers(){
+  const items = db.suppliers;
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Suppliers</h2><button onclick="openSupplierForm()">Add Supplier</button></div>
+      ${items.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Type</th><th>Location</th><th>Status</th><th>Preferred</th><th>Products Linked</th><th></th></tr></thead><tbody>${items.map(s=>`<tr><td><strong>${escapeHtml(s.supplierName)}</strong><div class="tiny muted">${escapeHtml(s.contactPerson||'')}</div></td><td>${escapeHtml(s.supplierType||'')}</td><td>${escapeHtml(s.location||'')}</td><td><span class="badge ${statusBadge(s.active?'active':'inactive')}">${s.active?'active':'inactive'}</span></td><td>${s.preferred?'Yes':'No'}</td><td>${db.productPrices.filter(p=>p.supplierId===s.supplierId).length}</td><td><button class="secondary small" onclick="openSupplierForm('${s.supplierId}')">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No suppliers yet.</div>'}
+    </div>`;
+}
+
+function renderProducts(){
+  const items = db.products;
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Products</h2><button onclick="openProductForm()">Add Product</button></div>
+      ${items.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Spec</th><th>Category</th><th>Best Supplier</th><th>Best Price</th><th>Status</th><th></th></tr></thead><tbody>${items.map(p=>{
+        const best = getBestSupplierPrice(p.productId);
+        return `<tr><td><strong>${escapeHtml(p.name)}</strong><div class="tiny muted">${escapeHtml((p.aliases||[]).slice(0,2).join(', '))}</div></td><td>${escapeHtml(p.spec||'')}</td><td>${escapeHtml(p.category||'')}</td><td>${best?escapeHtml(getSupplier(best.supplierId)?.supplierName||''):'—'}</td><td>${best?fmtMoney(best.price):'—'}</td><td><span class="badge ${statusBadge(p.active?'active':'inactive')}">${p.active?'active':'inactive'}</span></td><td><button class="secondary small" onclick="openProductForm('${p.productId}')">Edit</button></td></tr>`;
+      }).join('')}</tbody></table></div>`:'<div class="empty">No products yet.</div>'}
+    </div>`;
+}
+
+function renderRequirements(){
+  return `
+    <div class="grid split">
+      <div class="card">
+        <div class="toolbar"><h2>Requirements</h2><button onclick="openRequirementForm()">New Requirement</button></div>
+        ${db.requirements.length?`<div class="list">${db.requirements.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(r=>{
+          const client = getClient(r.clientId);
+          return `<div class="item"><div class="item-head"><div><strong>${client?escapeHtml(client.companyName):'Unknown Client'}</strong><div class="tiny muted">${r.requirementId} · ${fmtDate(r.createdAt)}</div></div><span class="badge ${statusBadge(r.status)}">${escapeHtml(r.status||'draft')}</span></div><div class="tiny muted" style="margin-top:8px">${escapeHtml((r.rawText||'').slice(0,150))}${(r.rawText||'').length>150?'...':''}</div><div class="btn-row" style="margin-top:10px"><button class="secondary small" onclick="openRequirementForm('${r.clientId}','${r.requirementId}')">Open</button><button class="secondary small" onclick="openMatchPrice('${r.requirementId}')">Match & Price</button></div></div>`;
+        }).join('')}</div>`:'<div class="empty">No requirements captured yet.</div>'}
+      </div>
+      <div class="card sticky-summary">
+        <h3>Requirement Workflow</h3>
+        <div class="list tiny">
+          <div class="note">1. Paste client grocery list</div>
+          <div class="note">2. Parse lines into quantities and item text</div>
+          <div class="note">3. Match lines against your product master</div>
+          <div class="note">4. Select suppliers and pricing</div>
+          <div class="note">5. Create quote from priced requirement</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderQuotes(){
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Quotes</h2><button onclick="openRequirementForm()">Start From Requirement</button></div>
+      ${db.quotes.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Quote</th><th>Client</th><th>Status</th><th>Total</th><th>Margin</th><th>Source</th><th></th></tr></thead><tbody>${db.quotes.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(q=>`<tr><td><strong>${q.quoteId}</strong><div class="tiny muted">V${q.versionNumber||1}</div></td><td>${escapeHtml(getClient(q.clientId)?.companyName||'')}</td><td><span class="badge ${statusBadge(q.status)}">${escapeHtml(q.status||'draft')}</span></td><td>${fmtMoney(q.totalSell)}</td><td>${Number(q.marginPercent||0).toFixed(1)}%</td><td>${escapeHtml(q.requirementId||'')}</td><td><button class="secondary small" onclick="openQuote('${q.quoteId}')">Open</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No quotes yet.</div>'}
+    </div>`;
+}
+
+function renderInvoices(){
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Invoices</h2><div class="muted tiny">Create invoices from accepted quotes.</div></div>
+      ${db.invoices.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Invoice</th><th>Client</th><th>Status</th><th>Total</th><th>Quote</th><th>Due Date</th><th></th></tr></thead><tbody>${db.invoices.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(i=>`<tr><td><strong>${i.invoiceId}</strong></td><td>${escapeHtml(getClient(i.clientId)?.companyName||'')}</td><td><span class="badge ${statusBadge(i.status)}">${escapeHtml(i.status||'draft')}</span></td><td>${fmtMoney(i.total)}</td><td>${escapeHtml(i.sourceQuoteId||'')}</td><td>${i.dueDate?fmtDate(i.dueDate):'—'}</td><td><button class="secondary small" onclick="openInvoice('${i.invoiceId}')">Open</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No invoices yet.</div>'}
+    </div>`;
+}
+
+function renderSettings(){
+  const s = db.settings;
+  return `
+    <div class="card">
+      <div class="toolbar"><h2>Settings</h2><button onclick="saveSettings()">Save Settings</button></div>
+      <div class="grid-2">
+        <label>Business Name<input type="text" id="st_businessName" value="${escapeAttr(s.businessName)}"></label>
+        <label>Business Phone<input type="text" id="st_businessPhone" value="${escapeAttr(s.businessPhone)}"></label>
+        <label>Business Email<input type="text" id="st_businessEmail" value="${escapeAttr(s.businessEmail)}"></label>
+        <label>Business Address<input type="text" id="st_businessAddress" value="${escapeAttr(s.businessAddress)}"></label>
+        <label>Default Markup %<input type="number" id="st_defaultMarkupPercent" value="${Number(s.defaultMarkupPercent||0)}"></label>
+        <label>Default Delivery Fee<input type="number" id="st_defaultDeliveryFee" value="${Number(s.defaultDeliveryFee||0)}"></label>
+        <label>Minimum Margin %<input type="number" id="st_minimumMarginPercent" value="${Number(s.minimumMarginPercent||0)}"></label>
+        <label>Quote Validity Days<input type="number" id="st_quoteValidityDays" value="${Number(s.quoteValidityDays||0)}"></label>
+        <label>Default Payment Terms<input type="text" id="st_defaultPaymentTerms" value="${escapeAttr(s.defaultPaymentTerms)}"></label>
+        <label>Quote Prefix<input type="text" id="st_quotePrefix" value="${escapeAttr(s.quotePrefix)}"></label>
+        <label>Invoice Prefix<input type="text" id="st_invoicePrefix" value="${escapeAttr(s.invoicePrefix)}"></label>
+        <label>Quote Sequence<input type="number" id="st_quoteSequence" value="${Number(s.quoteSequence||1)}"></label>
+        <label>Invoice Sequence<input type="number" id="st_invoiceSequence" value="${Number(s.invoiceSequence||1)}"></label>
+        <label>Use Best Supplier By Default<select id="st_useBestSupplierByDefault"><option value="true" ${s.useBestSupplierByDefault?'selected':''}>Yes</option><option value="false" ${!s.useBestSupplierByDefault?'selected':''}>No</option></select></label>
+        <label>Allow Manual Price Override<select id="st_allowManualPriceOverride"><option value="true" ${s.allowManualPriceOverride?'selected':''}>Yes</option><option value="false" ${!s.allowManualPriceOverride?'selected':''}>No</option></select></label>
+      </div>
+    </div>`;
+}
+
+function saveSettings(){
+  const ids = ['businessName','businessPhone','businessEmail','businessAddress','defaultMarkupPercent','defaultDeliveryFee','minimumMarginPercent','quoteValidityDays','defaultPaymentTerms','quotePrefix','invoicePrefix','quoteSequence','invoiceSequence','useBestSupplierByDefault','allowManualPriceOverride'];
+  ids.forEach(k=>{
+    let v = document.getElementById('st_'+k).value;
+    if(['defaultMarkupPercent','defaultDeliveryFee','minimumMarginPercent','quoteValidityDays','quoteSequence','invoiceSequence'].includes(k)) v = Number(v||0);
+    if(['useBestSupplierByDefault','allowManualPriceOverride'].includes(k)) v = v==='true';
+    db.settings[k]=v;
+  });
+  saveData(); render();
+}
+
+function openClientForm(clientId=''){
+  const c = clientId ? getClient(clientId) : { clientId: nextId('CL', db.clients, 'clientId'), companyName:'',contactPerson:'',phone:'',email:'',address:'',requestType:'',urgency:'',notes:'',rawEnquiry:'',status:'active' };
+  openModal(`
+    <div class="toolbar"><h2>${clientId?'Edit':'New'} Client</h2><button class="secondary" onclick="closeModal()">Close</button></div>
+    <div class="grid-2">
+      <label>Raw Enquiry<textarea id="cl_rawEnquiry">${escapeHtml(c.rawEnquiry||'')}</textarea></label><div class="grid">
+    <label>Company Name<input type="text" id="cl_companyName" value="${escapeAttr(c.companyName||'')}"></label>
+    <label>Contact Person<input type="text" id="cl_contactPerson" value="${escapeAttr(c.contactPerson||'')}"></label>
+    <label>Phone<input type="text" id="cl_phone" value="${escapeAttr(c.phone||'')}"></label>
+    <label>Email<input type="text" id="cl_email" value="${escapeAttr(c.email||'')}"></label>
+    <label>Address<input type="text" id="cl_address" value="${escapeAttr(c.address||'')}"></label>
+    <label>Request Type<input type="text" id="cl_requestType" value="${escapeAttr(c.requestType||'')}"></label>
+    <label>Urgency<input type="text" id="cl_urgency" value="${escapeAttr(c.urgency||'')}"></label>
+    <label>Status<select id="cl_status"><option value="active" ${c.status==='active'?'selected':''}>active</option><option value="inactive" ${c.status==='inactive'?'selected':''}>inactive</option></select></label>
+    <label>Notes<textarea id="cl_notes">${escapeHtml(c.notes||'')}</textarea></label>
+  </div>
+</div>
+<div class="btn-row" style="margin-top:12px"><button onclick="extractClientFields()">Extract Details</button><button class="secondary" onclick="saveClient('${c.clientId}','${clientId?1:0}')">Save Client</button></div>
+
+`); } function extractClientFields(){ const text = document.getElementById('cl_rawEnquiry').value; const parsed = parseEnquiryText(text); Object.entries(parsed).forEach(([k,v])=>{ const el=document.getElementById('cl_'+k); if(el && !el.value) el.value=v; }); } function parseEnquiryText(text){ const t = String(text||''); const email = (t.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+.[A-Z]{2,}/i)||[''])[0]; const phone = (t.match(/(?:+27|0)\d[\d\s-]{7,}/)||[''])[0]; const lines = t.split(/\n+/).map(x=>x.trim()).filter(Boolean); return { companyName: lines[0]||'', contactPerson: lines[1]||'', email, phone, address: lines.find(x=>/street|road|avenue|ave|drive|park|building|office/i.test(x))||'', requestType: /pantry|grocery/i.test(t)?'Office Pantry':'', urgency: /urgent|asap/i.test(t)?'Urgent':'' }; } function saveClient(clientId,isEdit){ const rec = { clientId, companyName:val('cl_companyName'), contactPerson:val('cl_contactPerson'), phone:val('cl_phone'), email:val('cl_email'), address:val('cl_address'), requestType:val('cl_requestType'), urgency:val('cl_urgency'), notes:val('cl_notes'), rawEnquiry:val('cl_rawEnquiry'), status:val('cl_status'), updatedAt:nowISO() }; if(isEdit){ const i = db.clients.findIndex(x=>x.clientId===clientId); rec.createdAt = db.clients[i].createdAt; db.clients[i]=rec; } else { rec.createdAt=nowISO(); db.clients.push(rec); } saveData(); closeModal(); render(); }
+
+function openSupplierForm(supplierId=''){ const s = supplierId ? getSupplier(supplierId) : { supplierId: nextId('SUP', db.suppliers, 'supplierId'), supplierName:'', supplierType:'retail', contactPerson:'', phone:'', email:'', location:'', notes:'', active:true, preferred:false, deliveryAvailable:false, bulkOnly:false, minimumOrderValue:0, reliabilityScore:3 }; openModal(<div class="toolbar"><h2>${supplierId?'Edit':'New'} Supplier</h2><button class="secondary" onclick="closeModal()">Close</button></div> <div class="grid-2"> <label>Supplier Name<input type="text" id="su_supplierName" value="${escapeAttr(s.supplierName)}"></label> <label>Supplier Type<select id="su_supplierType"><option value="retail" ${s.supplierType==='retail'?'selected':''}>retail</option><option value="wholesale" ${s.supplierType==='wholesale'?'selected':''}>wholesale</option><option value="hybrid" ${s.supplierType==='hybrid'?'selected':''}>hybrid</option></select></label> <label>Contact Person<input type="text" id="su_contactPerson" value="${escapeAttr(s.contactPerson||'')}"></label> <label>Phone<input type="text" id="su_phone" value="${escapeAttr(s.phone||'')}"></label> <label>Email<input type="text" id="su_email" value="${escapeAttr(s.email||'')}"></label> <label>Location<input type="text" id="su_location" value="${escapeAttr(s.location||'')}"></label> <label>Minimum Order Value<input type="number" id="su_minimumOrderValue" value="${Number(s.minimumOrderValue||0)}"></label> <label>Reliability Score<input type="number" min="1" max="5" id="su_reliabilityScore" value="${Number(s.reliabilityScore||3)}"></label> <label>Active<select id="su_active"><option value="true" ${s.active?'selected':''}>Yes</option><option value="false" ${!s.active?'selected':''}>No</option></select></label> <label>Preferred<select id="su_preferred"><option value="true" ${s.preferred?'selected':''}>Yes</option><option value="false" ${!s.preferred?'selected':''}>No</option></select></label> <label>Delivery Available<select id="su_deliveryAvailable"><option value="true" ${s.deliveryAvailable?'selected':''}>Yes</option><option value="false" ${!s.deliveryAvailable?'selected':''}>No</option></select></label> <label>Bulk Only<select id="su_bulkOnly"><option value="true" ${s.bulkOnly?'selected':''}>Yes</option><option value="false" ${!s.bulkOnly?'selected':''}>No</option></select></label> <label style="grid-column:1/-1">Notes<textarea id="su_notes">${escapeHtml(s.notes||'')}</textarea></label> </div> <div class="btn-row" style="margin-top:12px"><button onclick="saveSupplier('${s.supplierId}','${supplierId?1:0}')">Save Supplier</button></div>); } function saveSupplier(id,isEdit){ const rec = { supplierId:id, supplierName:val('su_supplierName'), supplierType:val('su_supplierType'), contactPerson:val('su_contactPerson'), phone:val('su_phone'), email:val('su_email'), location:val('su_location'), notes:val('su_notes'), active:val('su_active')==='true', preferred:val('su_preferred')==='true', deliveryAvailable:val('su_deliveryAvailable')==='true', bulkOnly:val('su_bulkOnly')==='true', minimumOrderValue:Number(val('su_minimumOrderValue')||0), reliabilityScore:Number(val('su_reliabilityScore')||3), updatedAt:nowISO() }; if(isEdit){ const i=db.suppliers.findIndex(x=>x.supplierId===id); rec.createdAt=db.suppliers[i].createdAt; db.suppliers[i]=rec; } else { rec.createdAt=nowISO(); db.suppliers.push(rec); } saveData(); closeModal(); render(); }
+
+function openProductForm(productId=''){ const p = productId ? getProduct(productId) : { productId: nextId('PROD', db.products, 'productId'), name:'', spec:'', category:'', aliases:[], commonCustomerTerms:[], notes:'', riskFlag:'', substituteProductId:'', active:true, defaultMarkupPercent:db.settings.defaultMarkupPercent, minimumMarginPercent:db.settings.minimumMarginPercent, bulkOnly:false, packType:'single' }; const prices = productId ? getSupplierPrices(productId) : []; openModal( <div class="toolbar"><h2>${productId?'Edit':'New'} Product</h2><button class="secondary" onclick="closeModal()">Close</button></div> <div class="grid-2"> <label>Product Name<input type="text" id="pr_name" value="${escapeAttr(p.name||'')}"></label> <label>Spec / Size<input type="text" id="pr_spec" value="${escapeAttr(p.spec||'')}"></label> <label>Category<input type="text" id="pr_category" value="${escapeAttr(p.category||'')}"></label> <label>Risk Flag<input type="text" id="pr_riskFlag" value="${escapeAttr(p.riskFlag||'')}"></label> <label>Aliases (comma separated)<input type="text" id="pr_aliases" value="${escapeAttr((p.aliases||[]).join(', '))}"></label> <label>Customer Terms (comma separated)<input type="text" id="pr_commonCustomerTerms" value="${escapeAttr((p.commonCustomerTerms||[]).join(', '))}"></label> <label>Default Markup %<input type="number" id="pr_defaultMarkupPercent" value="${Number(p.defaultMarkupPercent||0)}"></label> <label>Minimum Margin %<input type="number" id="pr_minimumMarginPercent" value="${Number(p.minimumMarginPercent||0)}"></label> <label>Bulk Only<select id="pr_bulkOnly"><option value="true" ${p.bulkOnly?'selected':''}>Yes</option><option value="false" ${!p.bulkOnly?'selected':''}>No</option></select></label> <label>Pack Type<input type="text" id="pr_packType" value="${escapeAttr(p.packType||'single')}"></label> <label>Substitute Product<select id="pr_substituteProductId"><option value="">None</option>${db.products.filter(x=>x.productId!==p.productId).map(x=><option value="${x.productId}" ${p.substituteProductId===x.productId?'selected':''}>${escapeHtml(x.name)} ${escapeHtml(x.spec||'')}</option>).join('')}</select></label> <label>Active<select id="pr_active"><option value="true" ${p.active?'selected':''}>Yes</option><option value="false" ${!p.active?'selected':''}>No</option></select></label> <label style="grid-column:1/-1">Notes<textarea id="pr_notes">${escapeHtml(p.notes||'')}</textarea></label> </div> <div class="hr"></div> <h3>Supplier Pricing</h3> <div class="table-wrap"><table class="table"><thead><tr><th>Supplier</th><th>Price</th><th>Available</th><th>Last Updated</th></tr></thead><tbody>${db.suppliers.length?db.suppliers.map(s=>{ const px = prices.find(x=>x.supplierId===s.supplierId) || {price:'',available:true,lastUpdated:''}; return <tr><td>${escapeHtml(s.supplierName)}</td><td><input type="number" step="0.01" id="px_${s.supplierId}" value="${px.price!==''?Number(px.price):''}"></td><td><select id="pxa_${s.supplierId}"><option value="true" ${px.available!==false?'selected':''}>Yes</option><option value="false" ${px.available===false?'selected':''}>No</option></select></td><td class="tiny muted">${px.lastUpdated?fmtDate(px.lastUpdated):'—'}</td></tr>; }).join(''):'<tr><td colspan="4">Add suppliers first.</td></tr>'}</tbody></table></div> <div class="btn-row" style="margin-top:12px"><button onclick="saveProduct('${p.productId}','${productId?1:0}')">Save Product</button></div> ); } function saveProduct(id,isEdit){ const rec = { productId:id, name:val('pr_name'), spec:val('pr_spec'), category:val('pr_category'), aliases:splitComma(val('pr_aliases')), commonCustomerTerms:splitComma(val('pr_commonCustomerTerms')), notes:val('pr_notes'), riskFlag:val('pr_riskFlag'), substituteProductId:val('pr_substituteProductId'), active:val('pr_active')==='true', defaultMarkupPercent:Number(val('pr_defaultMarkupPercent')||0), minimumMarginPercent:Number(val('pr_minimumMarginPercent')||0), bulkOnly:val('pr_bulkOnly')==='true', packType:val('pr_packType'), updatedAt:nowISO() }; if(isEdit){ const i=db.products.findIndex(x=>x.productId===id); rec.createdAt=db.products[i].createdAt; db.products[i]=rec; } else { rec.createdAt=nowISO(); db.products.push(rec); } db.productPrices = db.productPrices.filter(x=>x.productId!==id); db.suppliers.forEach(s=>{ const priceVal = document.getElementById('px_'+s.supplierId)?.value; if(priceVal!==undefined && priceVal!==''){ db.productPrices.push({ priceId: nextId('PRICE', db.productPrices, 'priceId'), productId:id, supplierId:s.supplierId, price:Number(priceVal), available:document.getElementById('pxa_'+s.supplierId).value==='true', lastUpdated:nowISO(), notes:'' }); } }); saveData(); closeModal(); render(); }
+
+function openRequirementForm(clientId='', requirementId=''){ const clientOptions = db.clients.map(c=><option value="${c.clientId}" ${c.clientId===clientId?'selected':''}>${escapeHtml(c.companyName)}</option>).join(''); const req = requirementId ? getRequirement(requirementId) : { requirementId: nextId('REQ', db.requirements, 'requirementId'), clientId: clientId||'', rawText:'', status:'draft', parsedLines:[] }; openModal(<div class="toolbar"><h2>${requirementId?'Open':'New'} Requirement</h2><button class="secondary" onclick="closeModal()">Close</button></div> <div class="grid"> <label>Client<select id="rq_clientId"><option value="">Select Client</option>${clientOptions}</select></label> <label>Raw Requirement Paste<textarea id="rq_rawText" placeholder="Paste the grocery list here, one item per line">${escapeHtml(req.rawText||'')}</textarea></label> </div> <div class="btn-row" style="margin-top:12px"><button onclick="parseRequirementPreview()">Parse List</button><button class="secondary" onclick="saveRequirement('${req.requirementId}','${requirementId?1:0}')">Save Requirement</button></div> <div id="rq_preview" style="margin-top:12px">${renderRequirementPreview(req.parsedLines||[])}</div>); } function parseRequirementPreview(){ const lines = parseRequirementText(val('rq_rawText')); document.getElementById('rq_preview').innerHTML = renderRequirementPreview(lines); activeContext.parsedRequirementLines = lines; } function renderRequirementPreview(lines){ return lines.length ? <div class="table-wrap"><table class="table"><thead><tr><th>Qty</th><th>Item</th><th>Spec</th><th>Raw Line</th></tr></thead><tbody>${lines.map(l=><tr><td>${l.quantity}</td><td>${escapeHtml(l.itemText)}</td><td>${escapeHtml(l.specText||'')}</td><td class="tiny muted">${escapeHtml(l.rawLine)}</td></tr>).join('')}</tbody></table></div> : '<div class="empty">No parsed lines yet.</div>'; } function parseRequirementText(text){ return String(text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map((raw,idx)=>{ let quantity = 1; let item = raw; let spec=''; const q = raw.match(/^(\d+)\s*[xX-]?\s*(.+)$/); if(q){ quantity=Number(q[1]); item=q[2]; } const s = item.match(/(.+?)\s(\d+[a-zA-Z]+(?:\s*\w+)?)$/); if(s){ item=s[1]; spec=s[2]; } return { lineId:'RL-'+String(idx+1).padStart(4,'0'), rawLine:raw, quantity, itemText:item.trim(), specText:spec.trim(), matchedProductId:'', matchStatus:'unmatched', selectedSupplierId:'', selectedUnitCost:0, selectedSellPrice:0, substituteProductId:'', customerComment:'', internalNote:'' }; }); } function saveRequirement(id,isEdit){ const parsedLines = activeContext.parsedRequirementLines || parseRequirementText(val('rq_rawText')); const rec = { requirementId:id, clientId:val('rq_clientId'), rawText:val('rq_rawText'), status:'draft', parsedLines, updatedAt:nowISO() }; if(isEdit){ const i=db.requirements.findIndex(x=>x.requirementId===id); rec.createdAt=db.requirements[i].createdAt; db.requirements[i]=rec; } else { rec.createdAt=nowISO(); db.requirements.push(rec); } saveData(); closeModal(); setScreen('requirements'); }
+
+function openMatchPrice(requirementId){ const req = getRequirement(requirementId); if(!req) return; const lines = req.parsedLines.map(line => scoreAndSelectLine(line)); activeContext.matchRequirementId = requirementId; activeContext.matchLines = lines; openModal( <div class="toolbar"><h2>Match & Price · ${requirementId}</h2><button class="secondary" onclick="closeModal()">Close</button></div> <div class="grid split"> <div> <div class="table-wrap"><table class="table"><thead><tr><th>Qty</th><th>Requested</th><th>Match</th><th>Supplier</th><th>Cost</th><th>Sell</th><th>Status</th></tr></thead><tbody>${lines.map((l,idx)=>renderMatchRow(l, idx)).join('')}</tbody></table></div> </div> <div class="card sticky-summary" style="padding:14px"> <h3>Pricing Summary</h3> <div id="matchSummary">${renderMatchSummary(lines)}</div> <div class="btn-row" style="margin-top:12px"><button onclick="saveMatchedRequirement()">Save Pricing</button><button class="secondary" onclick="createQuoteFromActiveRequirement()">Create Quote</button></div> </div> </div>); } function renderMatchRow(l, idx){ const matches = findProductCandidates(l.itemText, l.specText); const productOptions = ['<option value="">Unmatched</option>', ...matches.map(m=><option value="${m.product.productId}" ${l.matchedProductId===m.product.productId?'selected':''}>${escapeHtml(m.product.name)} ${escapeHtml(m.product.spec||'')} (${m.score})</option>)].join(''); const priceOptions = l.matchedProductId ? getSupplierPrices(l.matchedProductId).map(px=><option value="${px.supplierId}" ${l.selectedSupplierId===px.supplierId?'selected':''}>${escapeHtml(getSupplier(px.supplierId)?.supplierName||'')} · ${fmtMoney(px.price)}</option>).join('') : ''; return <tr> <td>${l.quantity}</td> <td><strong>${escapeHtml(l.itemText)}</strong><div class="tiny muted">${escapeHtml(l.specText||'')}</div></td> <td><select onchange="updateMatchProduct(${idx}, this.value)">${productOptions}</select></td> <td>${l.matchedProductId?<select onchange="updateMatchSupplier(${idx}, this.value)">${priceOptions}</select>`:'—'}</td> <td>${fmtMoney(l.selectedUnitCost)}</td> <td>${fmtMoney(l.selectedSellPrice)}</td> <td><span class="badge ${statusBadge(l.matchStatus)}">${escapeHtml(l.matchStatus)}</span></td>
+
+  </tr>`;
+}
+function renderMatchSummary(lines){ const totals = calcRequirementTotals(lines); const cls = totals.marginPercent < db.settings.minimumMarginPercent ? 'warning' : 'success'; return `<div class="list tiny"><div class="note">Total Cost: <strong>${fmtMoney(totals.totalCost)}</strong></div><div class="note">Total Sell: <strong>${fmtMoney(totals.totalSell)}</strong></div><div class="note">Total Profit: <strong>${fmtMoney(totals.totalProfit)}</strong></div><div class="note">Margin %: <strong>${totals.marginPercent.toFixed(1)}%</strong></div><div class="${cls}">${totals.marginPercent < db.settings.minimumMarginPercent ? 'Below safe margin threshold' : 'Margin above safe threshold'}</div></div>`; }
+function calcRequirementTotals(lines){ const totalCost = lines.reduce((a,l)=>a+(Number(l.selectedUnitCost||0)*Number(l.quantity||0)),0); const subtotalSell = lines.reduce((a,l)=>a+(Number(l.selectedSellPrice||0)*Number(l.quantity||0)),0); const totalSell = subtotalSell + Number(db.settings.defaultDeliveryFee||0); const totalProfit = totalSell - totalCost; const marginPercent = totalSell ? (totalProfit/totalSell*100) : 0; return { totalCost, subtotalSell, totalSell, totalProfit, marginPercent }; }
+function scoreAndSelectLine(line){ const best = findBestProductMatch(line.itemText, line.specText); if(best){ line.matchedProductId = best.product.productId; line.matchStatus = best.score>=85?'matched':'partial'; const choice = chooseSupplierForProduct(best.product.productId); if(choice){ line.selectedSupplierId = choice.supplierId; line.selectedUnitCost = Number(choice.price); line.selectedSellPrice = calculateUnitSell(choice.price, best.product.defaultMarkupPercent || db.settings.defaultMarkupPercent); } } else { line.matchStatus='unmatched'; } return line; }
+function updateMatchProduct(index, productId){ const l = activeContext.matchLines[index]; l.matchedProductId = productId; if(!productId){ l.matchStatus='unmatched'; l.selectedSupplierId=''; l.selectedUnitCost=0; l.selectedSellPrice=0; return rerenderMatchModal(); } const p = getProduct(productId); const choice = chooseSupplierForProduct(productId); l.matchStatus='matched'; if(choice){ l.selectedSupplierId=choice.supplierId; l.selectedUnitCost=Number(choice.price); l.selectedSellPrice=calculateUnitSell(choice.price, p.defaultMarkupPercent || db.settings.defaultMarkupPercent); } rerenderMatchModal(); }
+function updateMatchSupplier(index, supplierId){ const l = activeContext.matchLines[index]; l.selectedSupplierId = supplierId; const px = db.productPrices.find(x=>x.productId===l.matchedProductId && x.supplierId===supplierId); const p = getProduct(l.matchedProductId); if(px){ l.selectedUnitCost=Number(px.price); l.selectedSellPrice=calculateUnitSell(px.price, p.defaultMarkupPercent || db.settings.defaultMarkupPercent); } rerenderMatchModal(); }
+function rerenderMatchModal(){ const reqId = activeContext.matchRequirementId; closeModal(); setTimeout(()=>openMatchPrice(reqId), 10); }
+function saveMatchedRequirement(){ const req = getRequirement(activeContext.matchRequirementId); req.parsedLines = activeContext.matchLines; req.status='priced'; req.updatedAt=nowISO(); saveData(); closeModal(); render(); }
+function createQuoteFromActiveRequirement(){ saveMatchedRequirement(); const req = getRequirement(activeContext.matchRequirementId); const client = getClient(req.clientId); if(!client) return alert('Requirement must be linked to a client first.'); const totals = calcRequirementTotals(req.parsedLines); const quoteId = generateQuoteId(); const valid = new Date(); valid.setDate(valid.getDate()+Number(db.settings.quoteValidityDays||7)); const q = { quoteId, baseQuoteId:quoteId, versionNumber:1, clientId:req.clientId, requirementId:req.requirementId, status:'draft', dateCreated:nowISO(), validUntil:valid.toISOString(), introMessage:'', customerComments:'', internalNotes:'', changeSummary:'', deliveryFee:Number(db.settings.defaultDeliveryFee||0), subtotalCost:totals.totalCost, subtotalSell:totals.subtotalSell, totalSell:totals.totalSell, totalProfit:totals.totalProfit, marginPercent:totals.marginPercent, thresholdWarning:totals.marginPercent < db.settings.minimumMarginPercent, items:req.parsedLines.filter(l=>l.matchedProductId).map((l,i)=>({ quoteItemId:'QI-'+String(i+1).padStart(4,'0'), productId:l.matchedProductId, description:buildLineDescription(l), quantity:l.quantity, supplierId:l.selectedSupplierId, unitCost:l.selectedUnitCost, unitSell:l.selectedSellPrice, lineCost:Number(l.quantity)*Number(l.selectedUnitCost), lineSell:Number(l.quantity)*Number(l.selectedSellPrice), lineProfit:(Number(l.quantity)*Number(l.selectedSellPrice))-(Number(l.quantity)*Number(l.selectedUnitCost)), substituteUsed:false, customerComment:l.customerComment||'' })), createdAt:nowISO(), updatedAt:nowISO() };
+  db.quotes.push(q); saveData(); closeModal(); openQuote(q.quoteId); }
+function buildLineDescription(l){ const p = getProduct(l.matchedProductId); return p ? `${p.name}${p.spec?' '+p.spec:''}` : `${l.itemText}${l.specText?' '+l.specText:''}`; }function openQuote(quoteId){ const q = getQuote(quoteId); if(!q) return; const c = getClient(q.clientId); const canInvoice = q.status==='accepted'; const sourceInvoice = db.invoices.find(x=>x.sourceQuoteId===q.quoteId); openModal( <div class="toolbar"><h2>Quote · ${q.quoteId}</h2><button class="secondary" onclick="closeModal()">Close</button></div> <div class="grid split"> <div class="doc"> <div class="item-head"><div><div class="tiny muted">Quote</div><h1>${escapeHtml(db.settings.businessName||'Business')}</h1><div class="tiny muted">${escapeHtml(db.settings.businessPhone||'')} ${db.settings.businessEmail?'· '+escapeHtml(db.settings.businessEmail):''}</div></div><div class="tiny right"><div><strong>${q.quoteId}</strong></div><div>Date: ${fmtDate(q.dateCreated)}</div><div>Valid Until: ${fmtDate(q.validUntil)}</div></div></div> <div class="hr"></div> <div class="grid-2"><div><h2>Client</h2><div>${escapeHtml(c?.companyName||'')}</div><div class="tiny muted">${escapeHtml(c?.contactPerson||'')} ${c?.phone?'· '+escapeHtml(c.phone):''}</div><div class="tiny muted">${escapeHtml(c?.email||'')}</div><div class="tiny muted">${escapeHtml(c?.address||'')}</div></div><div><h2>Status</h2><span class="badge ${statusBadge(q.status)}">${escapeHtml(q.status)}</span>${q.thresholdWarning?'<div class="warning" style="margin-top:8px">Below minimum margin threshold</div>':''}</div></div> <h2>Quote Items</h2> <table><thead><tr><th>Qty</th><th>Description</th><th>Supplier</th><th>Unit Sell</th><th>Line Total</th></tr></thead><tbody>${q.items.map(i=><tr><td>${i.quantity}</td><td>${escapeHtml(i.description)}</td><td>${escapeHtml(getSupplier(i.supplierId)?.supplierName||'')}</td><td>${fmtMoney(i.unitSell)}</td><td>${fmtMoney(i.lineSell)}</td></tr>).join('')}</tbody></table> <table class="totals"><tbody> <tr><td>Subtotal Sell</td><td>${fmtMoney(q.subtotalSell)}</td></tr> <tr><td>Delivery Fee</td><td>${fmtMoney(q.deliveryFee)}</td></tr> <tr><td><strong>Total</strong></td><td><strong>${fmtMoney(q.totalSell)}</strong></td></tr> <tr><td>Margin</td><td>${Number(q.marginPercent||0).toFixed(1)}%</td></tr> </tbody></table> <h2>Comments</h2> <div class="note">${escapeHtml(q.customerComments||'No customer comments yet.')}</div> <h2>Terms</h2> <div class="note">${escapeHtml(db.settings.defaultPaymentTerms)}</div> </div> <div class="card sticky-summary"> <h3>Quote Controls</h3> <div class="grid"> <label>Status<select id="qt_status"><option value="draft" ${q.status==='draft'?'selected':''}>draft</option><option value="sent" ${q.status==='sent'?'selected':''}>sent</option><option value="accepted" ${q.status==='accepted'?'selected':''}>accepted</option><option value="revised" ${q.status==='revised'?'selected':''}>revised</option><option value="rejected" ${q.status==='rejected'?'selected':''}>rejected</option><option value="expired" ${q.status==='expired'?'selected':''}>expired</option></select></label> <label>Customer Comments<textarea id="qt_customerComments">${escapeHtml(q.customerComments||'')}</textarea></label> <label>Internal Notes<textarea id="qt_internalNotes">${escapeHtml(q.internalNotes||'')}</textarea></label> <label>Change Summary<textarea id="qt_changeSummary">${escapeHtml(q.changeSummary||'')}</textarea></label> </div> <div class="btn-row" style="margin-top:12px"><button onclick="saveQuoteMeta('${q.quoteId}')">Save Quote</button><button class="secondary" onclick="duplicateQuoteVersion('${q.quoteId}')">Create Revision</button>${canInvoice && !sourceInvoice?<button class="secondary" onclick="createInvoiceFromQuote('${q.quoteId}')">Create Invoice</button>:''}${sourceInvoice?<button class="secondary" onclick="openInvoice('${sourceInvoice.invoiceId}')">Open Invoice</button>:''}<button class="secondary" onclick="window.print()">Print / PDF</button><button class="secondary" onclick="openNoteForm('quote','${q.quoteId}')">Add Note</button></div> <div class="hr"></div> <h3>Timeline Notes</h3> ${renderNotes('quote', q.quoteId)} </div> </div>); } function saveQuoteMeta(quoteId){ const q = getQuote(quoteId); q.status = val('qt_status'); q.customerComments = val('qt_customerComments'); q.internalNotes = val('qt_internalNotes'); q.changeSummary = val('qt_changeSummary'); q.updatedAt = nowISO(); saveData(); closeModal(); openQuote(quoteId); } function duplicateQuoteVersion(quoteId){ const q = getQuote(quoteId); const newVersion = (db.quotes.filter(x=>x.baseQuoteId===q.baseQuoteId).map(x=>x.versionNumber||1).sort((a,b)=>b-a)[0]||1)+1; const newId = ${q.baseQuoteId}-V${newVersion}; const copy = clone(q); copy.quoteId = newId; copy.versionNumber = newVersion; copy.status = 'draft'; copy.createdAt = nowISO(); copy.updatedAt = nowISO(); db.quotes.push(copy); q.status='revised'; saveData(); closeModal(); openQuote(newId); }
+
+function createInvoiceFromQuote(quoteId){ const q = getQuote(quoteId); const due = new Date(); due.setDate(due.getDate()+7); const inv = { invoiceId: generateInvoiceId(), sourceQuoteId:quoteId, clientId:q.clientId, status:'draft', dateCreated:nowISO(), dueDate:due.toISOString(), paymentTerms:db.settings.defaultPaymentTerms, notes:'', subtotal:q.subtotalSell, deliveryFee:q.deliveryFee, total:q.totalSell, balanceDue:q.totalSell, items:q.items.map((i,idx)=>({...clone(i), invoiceItemId:'II-'+String(idx+1).padStart(4,'0')})), createdAt:nowISO(), updatedAt:nowISO() }; db.invoices.push(inv); saveData(); closeModal(); openInvoice(inv.invoiceId); } function openInvoice(invoiceId){ const i = getInvoice(invoiceId); if(!i) return; const c = getClient(i.clientId); openModal(`
+
+  <div class="toolbar"><h2>Invoice · ${i.invoiceId}</h2><button class="secondary" onclick="closeModal()">Close</button></div>
+  <div class="grid split">
+    <div class="doc">
+      <div class="item-head"><div><div class="tiny muted">Invoice</div><h1>${escapeHtml(db.settings.businessName||'Business')}</h1><div class="tiny muted">${escapeHtml(db.settings.businessPhone||'')}</div></div><div class="tiny right"><div><strong>${i.invoiceId}</strong></div><div>Date: ${fmtDate(i.dateCreated)}</div><div>Due: ${fmtDate(i.dueDate)}</div><div>Quote: ${escapeHtml(i.sourceQuoteId||'')}</div></div></div>
+      <div class="hr"></div>
+      <div><strong>${escapeHtml(c?.companyName||'')}</strong><div class="tiny muted">${escapeHtml(c?.contactPerson||'')}</div></div>
+      <h2>Invoice Items</h2>
+      <table><thead><tr><th>Qty</th><th>Description</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${i.items.map(x=>`<tr><td>${x.quantity}</td><td>${escapeHtml(x.description)}</td><td>${fmtMoney(x.unitSell)}</td><td>${fmtMoney(x.lineSell)}</td></tr>`).join('')}</tbody></table>
+      <table class="totals"><tbody><tr><td>Subtotal</td><td>${fmtMoney(i.subtotal)}</td></tr><tr><td>Delivery Fee</td><td>${fmtMoney(i.deliveryFee)}</td></tr><tr><td><strong>Total Due</strong></td><td><strong>${fmtMoney(i.total)}</strong></td></tr><tr><td>Balance Due</td><td>${fmtMoney(i.balanceDue)}</td></tr></tbody></table>
+      <h2>Terms</h2><div class="note">${escapeHtml(i.paymentTerms||'')}</div>
+    </div>
+    <div class="card sticky-summary">
+      <h3>Invoice Controls</h3>
+      <div class="grid">
+        <label>Status<select id="iv_status"><option value="draft" ${i.status==='draft'?'selected':''}>draft</option><option value="sent" ${i.status==='sent'?'selected':''}>sent</option><option value="paid" ${i.status==='paid'?'selected':''}>paid</option><option value="part paid" ${i.status==='part paid'?'selected':''}>part paid</option><option value="overdue" ${i.status==='overdue'?'selected':''}>overdue</option><option value="cancelled" ${i.status==='cancelled'?'selected':''}>cancelled</option></select></label>
+        <label>Payment Terms<input type="text" id="iv_paymentTerms" value="${escapeAttr(i.paymentTerms||'')}"></label>
+        <label>Balance Due<input type="number" id="iv_balanceDue" value="${Number(i.balanceDue||0)}"></label>
+        <label>Notes<textarea id="iv_notes">${escapeHtml(i.notes||'')}</textarea></label>
+      </div>
+      <div class="btn-row" style="margin-top:12px"><button onclick="saveInvoiceMeta('${i.invoiceId}')">Save Invoice</button><button class="secondary" onclick="window.print()">Print / PDF</button><button class="secondary" onclick="openNoteForm('invoice','${i.invoiceId}')">Add Note</button></div>
+      <div class="hr"></div><h3>Timeline Notes</h3>${renderNotes('invoice', i.invoiceId)}
+    </div>
+  </div>`);
+}
+function saveInvoiceMeta(id){ const i = getInvoice(id); i.status=val('iv_status'); i.paymentTerms=val('iv_paymentTerms'); i.balanceDue=Number(val('iv_balanceDue')||0); i.notes=val('iv_notes'); i.updatedAt=nowISO(); saveData(); closeModal(); openInvoice(id); }function openNoteForm(linkedType, linkedId){ openModal(<div class="toolbar"><h2>Add Note</h2><button class="secondary" onclick="closeModal()">Close</button></div><label>Note<textarea id="nt_text"></textarea></label><div class="btn-row" style="margin-top:12px"><button onclick="saveNote('${linkedType}','${linkedId}')">Save Note</button></div>); } function saveNote(linkedType, linkedId){ db.notes.push({ noteId: nextId('NOTE', db.notes, 'noteId'), linkedType, linkedId, noteText: val('nt_text'), createdAt: nowISO() }); saveData(); closeModal(); render(); } function renderNotes(type,id){ const notes = db.notes.filter(n=>n.linkedType===type && n.linkedId===id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)); return notes.length?<div class="list">${notes.map(n=><div class="note"><div class="tiny muted">${fmtDate(n.createdAt)}</div><div style="margin-top:4px">${escapeHtml(n.noteText)}</div></div>).join('')}</div>:'<div class="empty">No notes yet.</div>'; }
+
+function findProductCandidates(itemText, specText=''){ const norm = slug(itemText + ' ' + specText); return db.products.filter(p=>p.active).map(p=>({ product:p, score:scoreProductMatch(norm,p) })).filter(x=>x.score>=40).sort((a,b)=>b.score-a.score).slice(0,6); } function findBestProductMatch(itemText, specText=''){ return findProductCandidates(itemText, specText)[0] || null; } function scoreProductMatch(normLine, product){ const tokens = normLine.split(' ').filter(Boolean); let score = 0; const nameSpec = slug((product.name||'') + ' ' + (product.spec||'')); if(normLine===nameSpec) score = 95; const aliases = [...(product.aliases||[]), ...(product.commonCustomerTerms||[])].map(slug); if(aliases.includes(normLine)) score = Math.max(score,100); if(slug(product.name)===normLine) score = Math.max(score,85); const pool = [slug(product.name), slug(product.spec), ...aliases].join(' '); const overlap = tokens.filter(t=>pool.includes(t)).length; if(overlap) score = Math.max(score, Math.min(80, overlap*20+20)); return score; } function chooseSupplierForProduct(productId){ const prices = getSupplierPrices(productId).filter(x=>x.available!==false && getSupplier(x.supplierId)?.active!==false); if(!prices.length) return null; if(db.settings.useBestSupplierByDefault){ return prices.slice().sort((a,b)=>Number(a.price)-Number(b.price))[0]; } const preferred = prices.find(px=>getSupplier(px.supplierId)?.preferred); return preferred || prices[0]; } function getBestSupplierPrice(productId){ return chooseSupplierForProduct(productId); } function calculateUnitSell(cost, markupPercent){ return Number(cost||0) * (1 + Number(markupPercent||0)/100); } function getClient(id){ return db.clients.find(x=>x.clientId===id); } function getSupplier(id){ return db.suppliers.find(x=>x.supplierId===id); } function getProduct(id){ return db.products.find(x=>x.productId===id); } function getRequirement(id){ return db.requirements.find(x=>x.requirementId===id); } function getQuote(id){ return db.quotes.find(x=>x.quoteId===id); } function getInvoice(id){ return db.invoices.find(x=>x.invoiceId===id); } function getSupplierPrices(productId){ return db.productPrices.filter(x=>x.productId===productId); } function splitComma(v){ return String(v||'').split(',').map(x=>x.trim()).filter(Boolean); } function val(id){ return document.getElementById(id)?.value || ''; } function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,m=>({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m])); } function escapeAttr(s){ return escapeHtml(s); }
+
+function seedInitialData(data){ if(data.suppliers.length || data.products.length) return data; const supplierSeeds = [ { name:'Makro', type:'retail', preferred:true }, { name:'Checkers', type:'retail', preferred:false }, { name:'Pick n Pay', type:'retail', preferred:false }, { name:'Shoprite', type:'retail', preferred:false } ]; supplierSeeds.forEach(s=>data.suppliers.push({ supplierId:nextId('SUP', data.suppliers, 'supplierId'), supplierName:s.name, supplierType:s.type, contactPerson:'', phone:'', email:'', location:'', notes:'', active:true, preferred:s.preferred, deliveryAvailable:false, bulkOnly:false, minimumOrderValue:0, reliabilityScore:3, createdAt:nowISO(), updatedAt:nowISO() })); const products = [ { name:'Ricoffy', spec:'750g', category:'Beverages', aliases:['ricoffy 750g','coffee 750g'], commonCustomerTerms:['coffee'], prices:{Makro:129.99, Checkers:134.99, 'Pick n Pay':139.99} }, { name:'Long Life Milk', spec:'2L', category:'Dairy', aliases:['milk 2l','long life milk'], commonCustomerTerms:['milk'], prices:{Makro:36.99, Checkers:37.99, Shoprite:35.99} }, { name:'White Sugar', spec:'2.5kg', category:'Groceries', aliases:['sugar 2.5kg'], commonCustomerTerms:['sugar'], prices:{Makro:54.99, Checkers:56.99, Shoprite:55.49} }, { name:'Toilet Paper', spec:'18 pack', category:'Cleaning', aliases:['toilet paper 18 pack','tissue 18 pack'], commonCustomerTerms:['toilet paper','tissue'], prices:{Makro:119.99, Checkers:124.99, 'Pick n Pay':129.99} } ]; products.forEach(p=>{ const productId = nextId('PROD', data.products, 'productId'); data.products.push({ productId, name:p.name, spec:p.spec, category:p.category, aliases:p.aliases, commonCustomerTerms:p.commonCustomerTerms, notes:'', riskFlag:'', substituteProductId:'', active:true, defaultMarkupPercent:data.settings.defaultMarkupPercent, minimumMarginPercent:data.settings.minimumMarginPercent, bulkOnly:false, packType:'single', createdAt:nowISO(), updatedAt:nowISO() }); Object.entries(p.prices).forEach(([supplierName, price])=>{ const supplier = data.suppliers.find(x=>x.supplierName===supplierName); if(supplier){ data.productPrices.push({ priceId:nextId('PRICE', data.productPrices, 'priceId'), productId, supplierId:supplier.supplierId, price, available:true, lastUpdated:nowISO(), notes:'' }); } }); }); return data; }
+
+render(); </script>
+
+</body>
+</html>
